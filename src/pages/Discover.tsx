@@ -44,7 +44,7 @@ export function Discover() {
       </header>
       <div className="scroll discover">
         <p className="eyebrow">The Daily Spark</p>
-        <h1 className="display small">A few people worth your time.</h1>
+        <h1 className="display small">A few people, chosen with care.</h1>
         {spark && (
           <p className="help" data-testid="local-count">
             {spark.density.real === 0
@@ -172,7 +172,7 @@ export function Discover() {
             <Mark />
             <p className="eyebrow">A mutual spark</p>
             <h2 id="match-title">You and {match.name} both said yes.</h2>
-            <p>Say hello when you’re ready. There’s no timer.</p>
+            <p>Take your time. There is no timer.</p>
             <div className="stack">
               <button type="button" className="btn btn-clay" onClick={() => navigate(`/chats/${match.matchId}`)}>
                 Open chat

@@ -3,8 +3,8 @@
   "short_name": "Fireside",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fff5f7",
-  "theme_color": "#ff2e7e",
+  "background_color": "#12100e",
+  "theme_color": "#12100e",
   "lang": "en-GB",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

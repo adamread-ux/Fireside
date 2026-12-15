@@ -9,7 +9,7 @@ export function Landing() {
   useTitle("Fireside");
   const ready = me?.finishedIntro;
   const to = ready ? "/discover" : "/join";
-  const label = ready ? "Open Fireside" : me?.hasVideo ? "Finish joining" : "Create your profile";
+  const label = ready ? "Open Fireside" : me?.hasVideo ? "Finish joining" : "Begin";
 
   return (
     <div className="page">
@@ -20,10 +20,11 @@ export function Landing() {
             <span className="wordmark">Fireside</span>
           </header>
           <p className="eyebrow">Kent · ages 30 to 45</p>
-          <h1 className="display">Real people who actually reply.</h1>
+          <h1 className="display">A quieter way to meet.</h1>
           <p className="lede">
-            A dating app for singles with a life already underway. A small daily set of people, a kind way to say no,
-            and one membership with everything included. Opening in Maidstone, Canterbury and Tunbridge Wells.
+            For singles aged 30 to 45, with a life already underway. A small daily introduction, a gracious way to
+            step back, and one membership with everything included. Opening in Maidstone, Canterbury and Tunbridge
+            Wells.
           </p>
           <Link className="btn btn-clay" to={to} data-testid="start">
             {label}
