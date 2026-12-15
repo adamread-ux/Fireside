@@ -92,10 +92,6 @@ function IllustratedVideo({ profile }: { profile: Profile }) {
             <PlayIcon />
             {finished ? "Replay intro" : "Play intro"}
           </button>
-          <h2>
-            {profile.name}, {profile.age}
-          </h2>
-          <p>{profile.town}</p>
           {profile.likesYou && <p className="open-line">If you like {firstName(profile.name)} back, it’s a match.</p>}
         </div>
       )}

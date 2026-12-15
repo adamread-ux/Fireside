@@ -92,7 +92,6 @@ export function Profile() {
               Record a voice intro
             </button>
             <h2 className="section-title">Interests</h2>
-            <p className="help">Change these any time. Five is enough. Fifteen is the most.</p>
             <InterestPicker
               selected={interests}
               onChange={(next) => {

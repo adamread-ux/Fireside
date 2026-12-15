@@ -309,7 +309,12 @@ img, svg, video { max-width: 100%; }
 }
 .category-tabs .chip { flex: none; }
 
-.chip.press.on { border-color: #e7c7b6; }
+.interest-picker .chip.press.on {
+  background: var(--amber);
+  color: #16130f;
+  border-color: var(--amber);
+}
+.interest-picker .tick { font-weight: 700; margin-right: 6px; }
 
 .field { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; font-weight: 600; }
 

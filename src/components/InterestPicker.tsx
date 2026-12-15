@@ -37,20 +37,19 @@ export function InterestPicker({
   }
 
   const savedOnly = selected.filter((item) => !INTEREST_CATEGORIES.some((category) => category.items.includes(item)));
+  const stillNeeded = Math.max(0, INTEREST_MIN - selected.length);
 
   return (
     <div className="interest-picker" data-testid="interest-picker">
       <p className="help">
         Pick {INTEREST_MIN} to {INTEREST_MAX}. Five is enough for a good profile. We’ll introduce you to people who share at least three, unless you change that later.
       </p>
-      <p className="label">
-        {selected.length} selected{selected.length < INTEREST_MIN ? ` · ${INTEREST_MIN - selected.length} more would help` : ""}
+      <p className="label" data-testid="interest-count">
+        {selected.length} of {INTEREST_MAX} chosen{stillNeeded > 0 ? `. ${stillNeeded} more would help` : ""}
       </p>
       <div className="towns" aria-label="Selected interests">
         {selected.map((item) => (
-          <button type="button" key={item} className="chip press on" onClick={() => toggle(item)}>
-            {item} <span className="sr">Remove</span>
-          </button>
+          <InterestChip key={item} item={item} selected onToggle={toggle} remove />
         ))}
       </div>
       <label className="field">
@@ -62,9 +61,7 @@ export function InterestPicker({
           <p className="label">Popular</p>
           <div className="towns">
             {POPULAR_INTERESTS.map((item) => (
-              <button type="button" key={item} className={selected.includes(item) ? "chip press on" : "chip press"} aria-pressed={selected.includes(item)} onClick={() => toggle(item)}>
-                {item}
-              </button>
+              <InterestChip key={item} item={item} selected={selected.includes(item)} onToggle={toggle} disabled={!selected.includes(item) && selected.length >= INTEREST_MAX} />
             ))}
           </div>
           <div className="category-tabs" role="tablist" aria-label="Interest categories">
@@ -84,9 +81,7 @@ export function InterestPicker({
           {INTEREST_CATEGORIES.filter((category) => category.id === open).map((category) => (
             <div key={category.id} className="towns" role="tabpanel">
               {category.items.map((item) => (
-                <button type="button" key={item} className={selected.includes(item) ? "chip press on" : "chip press"} aria-pressed={selected.includes(item)} onClick={() => toggle(item)} disabled={!selected.includes(item) && selected.length >= INTEREST_MAX}>
-                  {item}
-                </button>
+                <InterestChip key={item} item={item} selected={selected.includes(item)} onToggle={toggle} disabled={!selected.includes(item) && selected.length >= INTEREST_MAX} />
               ))}
             </div>
           ))}
@@ -96,13 +91,37 @@ export function InterestPicker({
         <div className="towns">
           {results.length === 0 && <p className="help">Nothing matches that. Try a simpler word, like walking or music.</p>}
           {results.map((result) => (
-            <button type="button" key={result.item} className={selected.includes(result.item) ? "chip press on" : "chip press"} aria-pressed={selected.includes(result.item)} onClick={() => toggle(result.item)}>
-              {result.item}
-            </button>
+            <InterestChip key={result.item} item={result.item} selected={selected.includes(result.item)} onToggle={toggle} disabled={!selected.includes(result.item) && selected.length >= INTEREST_MAX} />
           ))}
         </div>
       )}
       {savedOnly.length > 0 && <p className="help">Kept from your profile: {savedOnly.join(", ")}.</p>}
     </div>
+  );
+}
+
+function InterestChip({
+  item,
+  selected,
+  onToggle,
+  disabled = false,
+  remove = false,
+}: {
+  item: string;
+  selected: boolean;
+  onToggle: (item: string) => void;
+  disabled?: boolean;
+  remove?: boolean;
+}) {
+  return (
+    <button type="button" className={selected ? "chip press on" : "chip press"} aria-pressed={selected} disabled={disabled} onClick={() => onToggle(item)}>
+      {selected && (
+        <span className="tick" aria-hidden="true">
+          ✓
+        </span>
+      )}
+      {item}
+      {remove && <span className="sr">Remove</span>}
+    </button>
   );
 }
