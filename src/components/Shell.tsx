@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useMatch } from "react-router-dom";
 import { useApp } from "../state/store";
 
@@ -49,12 +50,28 @@ function IconYou() {
 }
 
 export function Shell() {
-  const { threads } = useApp();
+  const { threads, refresh } = useApp();
   const inThread = useMatch("/chats/:id");
   const needsYou = threads.filter((thread) => !thread.closed && (thread.unread || thread.nudge)).length;
+  const [offline, setOffline] = useState(!navigator.onLine);
+
+  useEffect(() => {
+    const on = () => {
+      setOffline(false);
+      void refresh();
+    };
+    const off = () => setOffline(true);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, [refresh]);
 
   return (
     <>
+      {offline && <p className="offline">You’re offline. We’ll try again when you’re back.</p>}
       <div className="screen">
         <Outlet />
       </div>
@@ -62,7 +79,7 @@ export function Shell() {
         <nav className="nav" aria-label="Primary">
           <NavLink to="/discover" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
             <IconDiscover />
-            Discover
+            Today
           </NavLink>
           <NavLink to="/matches" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
             <IconMatches />

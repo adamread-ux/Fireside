@@ -64,6 +64,18 @@ export function Profile() {
                 </span>
               ))}
             </div>
+            <Link to="/events" className="row-link">
+              <span>Meet-ups</span>
+              <strong>Kent events</strong>
+            </Link>
+            <Link to="/feedback" className="row-link">
+              <span>Feedback</span>
+              <strong>Tell us how it feels</strong>
+            </Link>
+            <Link to="/passed" className="row-link">
+              <span>Second Spark</span>
+              <strong>People you passed</strong>
+            </Link>
             <Link to="/safety" className="row-link">
               <span>Safety centre</span>
               <strong>Tips and reporting</strong>
@@ -74,7 +86,7 @@ export function Profile() {
             </Link>
             <Link to="/verify" className="row-link">
               <span>ID check</span>
-              <strong>{me.idVerified ? "ID verified" : "Needed to message"}</strong>
+              <strong>{me.idVerified ? "Preview mark, not a real check" : "Optional, not live"}</strong>
             </Link>
             {me.role === "admin" && (
               <Link to="/moderation" className="row-link">

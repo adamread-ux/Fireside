@@ -11,8 +11,13 @@ import { Membership } from "./pages/Membership";
 import { Moderation } from "./pages/Moderation";
 import { Onboarding } from "./pages/Onboarding";
 import { Profile } from "./pages/Profile";
+import { Events } from "./pages/Events";
+import { Feedback } from "./pages/Feedback";
+import { More } from "./pages/More";
+import { Passed } from "./pages/Passed";
 import { Safety } from "./pages/Safety";
 import { Settings } from "./pages/Settings";
+import { Suspended } from "./pages/Suspended";
 import { Verify } from "./pages/Verify";
 
 function Boot() {
@@ -31,8 +36,9 @@ function RequireProfile() {
 }
 
 export function App() {
-  const { ready } = useApp();
+  const { ready, suspended, me } = useApp();
   if (!ready) return <Boot />;
+  if (me && suspended) return <Suspended />;
 
   return (
     <Routes>
@@ -42,6 +48,10 @@ export function App() {
       <Route element={<RequireProfile />}>
         <Route element={<Shell />}>
           <Route path="/discover" element={<Discover />} />
+          <Route path="/discover/more" element={<More />} />
+          <Route path="/passed" element={<Passed />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/feedback" element={<Feedback />} />
           <Route path="/matches" element={<Matches />} />
           <Route path="/chats" element={<Chats />} />
           <Route path="/chats/:id" element={<Chat />} />

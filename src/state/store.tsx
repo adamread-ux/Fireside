@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api } from "../lib/api";
+import type { ProfileDetails } from "../../shared/profile";
 import type { Profile, Prompt, ReportReason } from "../types";
 
 export type Me = {
@@ -23,9 +24,42 @@ export type Me = {
   ageMin: number;
   ageMax: number;
   distanceMiles: number;
+  dateOfBirth?: string;
+  details?: ProfileDetails;
+  membershipStatus?: string;
+  discoveryPaused?: boolean;
+  readReceipts?: boolean;
+  showTyping?: boolean;
+  mediaOptIn?: boolean;
+  selfieStatus?: string;
 };
 
-export type ChatMessage = { id: string; from: "me" | "them"; text: string; at: number };
+export type ChatMessage = {
+  id: string;
+  from: "me" | "them";
+  text: string;
+  at: number;
+  caution?: boolean;
+  cautionNote?: string;
+  kind?: string;
+  delivery?: "sent" | "read" | null;
+  editedAt?: number | null;
+  held?: boolean;
+  replyTo?: { id: string; text: string } | null;
+  reactions?: { emoji: string; mine: boolean }[];
+};
+
+export type SparkCard = { profile: Profile; reasons: string[]; distanceLabel: string };
+
+export type SparkState = {
+  day: string;
+  paused: boolean;
+  heldForReplies: boolean;
+  waiting: number;
+  extraAvailable: number;
+  density: { real: number; samples: number; showSamples: boolean };
+  people: SparkCard[];
+};
 
 export type Thread = {
   id: string;
@@ -40,10 +74,13 @@ export type Thread = {
 type Store = {
   ready: boolean;
   me: Me | null;
+  suspended: boolean;
+  suspensionNote: string;
   discover: Profile[];
+  spark: SparkState | null;
   threads: Thread[];
   blocks: Profile[];
-  signup: (input: { email: string; password: string; name: string; age: number; town: string }) => Promise<void>;
+  signup: (input: { email: string; password: string; name: string; dob: string; town: string; consents: Record<string, boolean> }) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -66,6 +103,9 @@ type Store = {
   blockPerson: (profileId: string) => Promise<void>;
   unblockPerson: (profileId: string) => Promise<void>;
   savePreferences: (input: { ageMin: number; ageMax: number; distanceMiles: number }) => Promise<void>;
+  saveDetails: (details: Partial<ProfileDetails>) => Promise<void>;
+  focus: (paused: boolean) => Promise<void>;
+  cancelMembership: (reason: string, note?: string) => Promise<void>;
 };
 
 const AppContext = createContext<Store | null>(null);
@@ -73,32 +113,39 @@ const AppContext = createContext<Store | null>(null);
 export function Provider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
+  const [suspended, setSuspended] = useState(false);
+  const [suspensionNote, setSuspensionNote] = useState("");
   const [discover, setDiscover] = useState<Profile[]>([]);
+  const [spark, setSpark] = useState<SparkState | null>(null);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [blocks, setBlocks] = useState<Profile[]>([]);
 
   async function refresh(next = me) {
     if (!next?.finishedIntro) {
       setDiscover([]);
+      setSpark(null);
       setThreads([]);
       setBlocks([]);
       return;
     }
-    const [people, chats, blocked] = await Promise.all([
-      api<{ people: Profile[] }>("/api/discover"),
+    const [sparkData, chats, blocked] = await Promise.all([
+      api<SparkState>("/api/spark"),
       api<{ chats: Thread[] }>("/api/chats"),
       api<{ people: Profile[] }>("/api/blocks"),
     ]);
-    setDiscover(people.people);
+    setSpark(sparkData);
+    setDiscover(sparkData.people.map((card) => card.profile));
     setThreads(chats.chats);
     setBlocks(blocked.people);
   }
 
   useEffect(() => {
-    api<{ me: Me }>("/api/me")
+    api<{ me: Me; suspended?: boolean; suspensionNote?: string }>("/api/me")
       .then(async (data) => {
         setMe(data.me);
-        if (data.me.finishedIntro) await refresh(data.me);
+        setSuspended(Boolean(data.suspended));
+        setSuspensionNote(data.suspensionNote ?? "");
+        if (data.me.finishedIntro && !data.suspended) await refresh(data.me);
       })
       .catch(() => setMe(null))
       .finally(() => setReady(true));
@@ -114,7 +161,10 @@ export function Provider({ children }: { children: ReactNode }) {
   const store: Store = {
     ready,
     me,
+    suspended,
+    suspensionNote,
     discover,
+    spark,
     threads,
     blocks,
     signup: async (input) => adopt(await api("/api/auth/signup", { method: "POST", body: JSON.stringify(input) })),
@@ -122,7 +172,9 @@ export function Provider({ children }: { children: ReactNode }) {
     logout: async () => {
       await api("/api/auth/logout", { method: "POST" });
       setMe(null);
+      setSuspended(false);
       setDiscover([]);
+      setSpark(null);
       setThreads([]);
       setBlocks([]);
     },
@@ -135,7 +187,7 @@ export function Provider({ children }: { children: ReactNode }) {
       const response = await fetch("/api/me/video", {
         method: "POST",
         credentials: "include",
-        headers: { "content-type": blob.type || "video/webm", "x-video-seconds": String(seconds) },
+        headers: { "content-type": blob.type || "video/webm", "x-video-seconds": String(seconds), "x-fireside": "1" },
         body: blob,
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string; me?: Me };
@@ -206,6 +258,16 @@ export function Provider({ children }: { children: ReactNode }) {
     },
     savePreferences: async (input) => {
       await adopt(await api("/api/me/profile", { method: "PATCH", body: JSON.stringify(input) }));
+    },
+    saveDetails: async (details) => {
+      await adopt(await api("/api/me/profile", { method: "PATCH", body: JSON.stringify({ details }) }));
+    },
+    focus: async (paused) => {
+      await adopt(await api("/api/me/focus", { method: "POST", body: JSON.stringify({ paused }) }));
+      await refresh(me);
+    },
+    cancelMembership: async (reason, note) => {
+      await adopt(await api("/api/me/cancel", { method: "POST", body: JSON.stringify({ reason, note }) }));
     },
   };
 

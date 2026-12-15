@@ -4,6 +4,7 @@ import { CloseSheet } from "../components/CloseSheet";
 import { BlockSheet, ReportSheet } from "../components/ReportSheet";
 import { IdBadge, VerifiedBadge } from "../components/VerifiedBadge";
 import { firstName } from "../data/profiles";
+import { api } from "../lib/api";
 import { formatMessageTime } from "../lib/format";
 import { useTitle } from "../lib/useTitle";
 import { useApp } from "../state/store";
@@ -15,6 +16,7 @@ export function Chat() {
   const thread = threads.find((item) => item.id === id);
   const profile = thread?.profile;
   const [draft, setDraft] = useState("");
+  const [ideas, setIdeas] = useState<string[]>([]);
   const [sheet, setSheet] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
@@ -25,6 +27,9 @@ export function Chat() {
   useEffect(() => {
     void loadChat(id);
     void markRead(id);
+    void api<{ suggestions: string[] }>(`/api/chats/${id}/icebreakers`)
+      .then((data) => setIdeas(data.suggestions))
+      .catch(() => setIdeas([]));
     const timer = window.setInterval(() => void loadChat(id), 3000);
     return () => window.clearInterval(timer);
     // Poll this match while the screen is open.
@@ -89,7 +94,9 @@ export function Chat() {
         )}
         {thread.messages.map((message) => (
           <div key={message.id} className={message.from === "me" ? "bubble mine" : "bubble theirs"}>
-            <p>{message.text}</p>
+            {message.held ? <p>A photo or video is hidden until you’ve both allowed them in this chat.</p> : <p>{message.text}</p>}
+            {message.cautionNote && <p className="help">{message.cautionNote}</p>}
+            {message.delivery && <p className="help">{message.delivery === "read" ? "Read" : "Sent"}</p>}
             <time>{formatMessageTime(message.at)}</time>
           </div>
         ))}
@@ -132,31 +139,32 @@ export function Chat() {
               Not feeling it
             </button>
           )}
-          {me?.idVerified ? (
-            <form className="composer" onSubmit={submit}>
-              <label className="sr" htmlFor="message">
-                Message
-              </label>
-              <input
-                id="message"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder="Write a message"
-                maxLength={500}
-                autoComplete="off"
-              />
-              <button type="submit" className="send" disabled={!draft.trim()}>
-                Send
-              </button>
-            </form>
-          ) : (
-            <div className="note" data-testid="verify-gate">
-              <p>Verify your ID before you can send a message.</p>
-              <Link className="btn btn-clay" to="/verify">
-                Verify ID
-              </Link>
+          {ideas.length > 0 && (
+            <div className="ideas" aria-label="Suggestions you can edit. Nothing is sent until you press Send.">
+              {ideas.map((idea) => (
+                <button type="button" key={idea} className="chip press" onClick={() => setDraft(idea)}>
+                  {idea}
+                </button>
+              ))}
             </div>
           )}
+          {!me?.idVerified && <p className="help">The ID check is optional and not live. You can still write here.</p>}
+          <form className="composer" onSubmit={submit}>
+            <label className="sr" htmlFor="message">
+              Message
+            </label>
+            <input
+              id="message"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Write a message"
+              maxLength={500}
+              autoComplete="off"
+            />
+            <button type="submit" className="send" disabled={!draft.trim()}>
+              Send
+            </button>
+          </form>
         </div>
       )}
 

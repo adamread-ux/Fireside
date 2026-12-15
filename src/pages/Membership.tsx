@@ -1,29 +1,38 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { PRICE } from "../data/content";
+import { CANCEL_REASONS, PRICE } from "../../shared/copy";
+import { api } from "../lib/api";
 import { useTitle } from "../lib/useTitle";
 import { useApp } from "../state/store";
 
 const included = [
-  "Every video-verified profile",
-  "Likes, matches and messages — nothing locked",
+  "Today’s Spark, messages, dates and meet-ups",
+  "Safety tools, including block and report",
+  "The same visibility as every other member",
   "A kind close when you’re not feeling it",
-  "The nudge, if a chat goes quiet",
 ];
 
+type Billing = { freeLaunch: boolean; foundingOffer: boolean; note: string; live: boolean; priceLabel: string };
+
 export function Membership({ intro = false, onRetake }: { intro?: boolean; onRetake?: () => void }) {
-  const { me, join, finishIntro } = useApp();
+  const { me, join, finishIntro, cancelMembership } = useApp();
   const navigate = useNavigate();
   useTitle("Membership");
+  const [billing, setBilling] = useState<Billing | null>(null);
+  const [reason, setReason] = useState("");
+  const [confirming, setConfirming] = useState(false);
+
+  useEffect(() => {
+    void api<Billing>("/api/billing").then(setBilling);
+  }, []);
 
   async function becomeMember() {
     await join();
     if (intro) navigate("/discover");
   }
 
-  async function lookAround() {
-    await finishIntro();
-    navigate("/discover");
-  }
+  const status = me?.membershipStatus ?? (me?.member ? "launch_free" : "none");
+  const active = status === "launch_free" || status === "founding" || status === "active";
 
   return (
     <div className="page">
@@ -39,43 +48,70 @@ export function Membership({ intro = false, onRetake }: { intro?: boolean; onRet
         {intro && <p className="eyebrow">Last step</p>}
         <h1 className="display small">{intro ? `You’re in, ${me?.name ?? "there"}.` : "One membership."}</h1>
         <p className="lede tight">
-          Fireside will have a single monthly membership, with the whole app included. This preview does not take
-          payment.
+          One plan. No boosts, no coins, no paid likes, and no one is hidden because they didn’t pay. {PRICE} a month
+          when payments go live. {billing?.note}
         </p>
-
         <section className="price-card" data-testid="membership-price">
-          <p className="price-pill">Placeholder price</p>
+          <p className="price-pill">{billing?.freeLaunch ? "Free launch" : billing?.foundingOffer ? "Founding offer" : "Not live"}</p>
           <p className="price">
             <span>{PRICE}</span>
             <small>/ month</small>
           </p>
-          <p className="help">Shown so you can see the idea. You will not be charged.</p>
           <ul className="include-list">
             {included.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-          <p className="help">This is the only plan. There is no premium tier, and nothing is sold separately.</p>
+          <p className="help">Payments are not connected. You will not be charged, and there is no early-exit fee.</p>
         </section>
 
-        {me?.member ? (
+        {active ? (
           <p className="note ok" data-testid="member-status">
-            You’re a member of this preview. You have not been charged.
+            {status === "founding" ? "Founding member place held. " : status === "launch_free" ? "You’re in the free launch. " : ""}
+            You have not been charged.
           </p>
         ) : (
-          <button type="button" className="btn btn-clay" data-testid="join" onClick={becomeMember}>
-            Join Fireside
+          <button type="button" className="btn btn-clay" data-testid="join" onClick={() => void becomeMember()}>
+            {billing?.freeLaunch ? "Join the free launch" : "Hold a founding place"}
           </button>
+        )}
+
+        {active && !intro && (
+          <div className="stack">
+            {!confirming ? (
+              <button type="button" className="btn btn-line" onClick={() => setConfirming(true)}>
+                Cancel membership
+              </button>
+            ) : (
+              <>
+                <p className="help">Cancel in one more tap. A reason is optional. Your chats stay. Discovery pauses until you turn it back on — you weren’t charged.</p>
+                <label className="field">
+                  <span>Why, if you’d like to say</span>
+                  <select value={reason} onChange={(event) => setReason(event.target.value)}>
+                    <option value="">Skip</option>
+                    {CANCEL_REASONS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button type="button" className="btn btn-clay" data-testid="confirm-cancel" onClick={() => void cancelMembership(reason)}>
+                  Confirm cancellation
+                </button>
+              </>
+            )}
+          </div>
         )}
 
         {intro && (
           <div className="stack">
-            {me?.member ? (
+            {active ? (
               <button type="button" className="btn btn-clay" onClick={() => navigate("/discover")}>
-                Start browsing
+                See today’s Spark
               </button>
             ) : (
-              <button type="button" className="btn btn-line" data-testid="look-around" onClick={lookAround}>
+              <button type="button" className="btn btn-line" data-testid="look-around" onClick={() => void finishIntro().then(() => navigate("/discover"))}>
                 Look around the preview
               </button>
             )}
