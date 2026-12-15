@@ -48,8 +48,8 @@ export function Membership({ intro = false, onRetake }: { intro?: boolean; onRet
         {intro && <p className="eyebrow">Last step</p>}
         <h1 className="display small">{intro ? `You’re in, ${me?.name ?? "there"}.` : "One membership."}</h1>
         <p className="lede tight">
-          One plan. No boosts, no coins, no paid likes, and no one is hidden because they didn’t pay. {PRICE} a month
-          when payments go live. {billing?.note}
+          One membership, with the whole of Fireside included. The same attention for every member. {PRICE} a month
+          once payments begin. {billing?.note}
         </p>
         <section className="price-card" data-testid="membership-price">
           <p className="price-pill">{billing?.freeLaunch ? "Free launch" : billing?.foundingOffer ? "Founding offer" : "Not live"}</p>

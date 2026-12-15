@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### A quieter room
+
+- The interface is now midnight and cream, with champagne in place of bright amber. Headings are Fraunces. Body type is Outfit. Borders are hairlines, motion is slower, and photographs sit in a soft vignette.
+- The match moment keeps a single restrained ember. Hot pink and confetti are gone.
+- Landing, Today’s Spark and membership copy is more understated. Nothing about how the app works has changed.
+
 ### Batch 2
 
 - The frame is charcoal and cream, with amber for the main invitation and sunset kept for “say hello” and the match. The mutual-match moment is a slow ember, not a burst of confetti.

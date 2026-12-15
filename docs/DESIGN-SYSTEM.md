@@ -1,51 +1,52 @@
 # Fireside design system
 
-A warm, grown-up phone UI. Charcoal holds the chrome. Cream holds the pages. Amber invites. Sunset is reserved for saying hello.
+A private members’ club, not a nightclub. Midnight holds the room. Cream is the voice. Champagne is the only metal, and it is used sparingly. The ember appears once: when two people have both said yes.
 
 ## Colour
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--charcoal` / `--ink` | `#241c18` | Text, bottom nav |
-| `--cream` / `--paper` | `#fbf6ef` | Page background |
-| `--paper-2` | `#f3e6d4` | Chips, quiet fills |
-| `--card` | `#fffaf4` | Cards |
-| `--ink-soft` | `#5c4a42` | Secondary text |
-| `--coral` | `#ff4d4d` | Sunset start |
-| `--pink` | `#ff2e7e` | Sunset end, small accents |
-| `--amber` | `#ffb020` | Active nav, highlights |
-| `--plum` | `#2a0e3d` | Wordmark, text on sunset buttons |
-| `--moss` | `#0f6b4c` | Success notes |
+| `--charcoal` | `#0c0b0a` | The ground outside the phone, the navigation |
+| `--paper` | `#12100e` | Pages |
+| `--card` | `#1a1613` | Cards, a step above the page |
+| `--cream` / `--ink` | `#f4efe6` | Type |
+| `--ink-soft` | `#d4c4b0` | Secondary type. Light enough for AA on midnight |
+| `--amber` | `#e4d2b4` | Buttons, links, the active tab. Charcoal text sits on it |
+| `--gold` | `#c6a36a` | Eyebrows and hairlines. Not for small body text |
+| `--line` | `rgba(228, 210, 180, 0.18)` | Hairline borders |
+| `--moss` | `#c5ddcf` | A quiet confirmation |
 
-The phone sits on a charcoal ground with a warm amber glow. Inside, pages are cream. Primary buttons are charcoal with cream type. The landing invitation is amber with charcoal type. “Say hello” keeps the sunset, with plum type so the words stay readable. Do not put small white type on `#ff2e7e`.
+Hot pink and bright amber are retired. Do not bring them back as fills.
 
-The bottom nav is charcoal with cream labels. The active item is amber.
-
-## Match moment
-
-A mutual yes opens a charcoal sheet. Behind it, an ember grows and settles over about three seconds. There is no confetti. `prefers-reduced-motion` holds the ember still. The words are “You and … both said yes” and “There’s no timer.”
+Champagne `#e4d2b4` on `#12100e` is for large labels and controls. Body text stays cream. Gold `#c6a36a` is for short labels only.
 
 ## Type
 
-- Syne for the wordmark and headlines.
-- Manrope for everything else.
-- Body copy stays at least 16px in fields so iOS does not zoom.
-- British English. Short sentences. No “unlock”, “boost”, or “super like”.
+- Fraunces, weight 500, for the wordmark and headings. Generous size, little letter-spacing.
+- Outfit for everything else, including buttons. Weight 500, slight tracking on buttons.
+- Fields stay at least 16px so phones do not zoom.
+- British English. Understated. No “unlock”, “boost”, or “worth your time”.
 
-## Space, radius, motion
+## Space, line, motion
 
-- Page padding 18px. Cards radius 18–24px. Buttons radius 18px, at least 52px tall. Nav items at least 52px, with the home-indicator inset.
-- Pages ease in by a few pixels. A mutual match is the ember described above. `prefers-reduced-motion` turns both off.
-- `navigator.vibrate` runs on “say hello” and on a match, and only if the person has not asked for reduced motion.
+- Page padding 22px. Cards and buttons use a 2px radius. Borders are hairlines, not heavy strokes.
+- A faint grain sits over the frame. It does not cover text.
+- Pages fade in over about 0.7s. The match ember breathes over about 5.5s. `prefers-reduced-motion` holds both still.
+- `navigator.vibrate` still runs on “say hello” and on a match, and only if reduced motion is off.
+
+## Photography
+
+Intros are large, with a soft vignette along the bottom so a name can sit on the picture without a loud scrim. Cards are editorial: the name in Fraunces, the reason in Outfit, plenty of air.
 
 ## Components
 
-- **Buttons.** `btn-clay` is the one main action. `btn-line` is the alternative. `btn-ghost` is cancel or a quiet destructive step. One main button per band.
-- **Cards.** White-cream, hairline border, for a person, a price, or a report.
+- **Buttons.** `btn-clay` is champagne with charcoal type. One main action in a band. `btn-line` is a hairline. `btn-ghost` is the quiet exit.
+- **Navigation.** Midnight, cream labels, champagne for the current tab.
 - **Forms.** Label above the field. Errors in a `note warn` with `role="alert"`.
-- **Nav.** Today, Matches, Chats, You. Chat threads hide the nav so the composer sits in the thumb zone.
-- **Empty.** A sentence that says what is true (“No real members within your distance yet”) and one next step.
-- **Loading.** The first paint is the wordmark. A slow list uses a shimmer block (`.skeleton`).
 - **Empty.** Honest and short, with one next step.
-- **Error.** A warm note with `role="alert"`, and the words the person can act on. Chat keeps the unsent text.
-- **Offline.** A charcoal strip. If the live connection drops while you are still online, it says it is reconnecting and offers Retry.
+- **Loading.** The wordmark first. A slow list uses `.skeleton` in a dark shimmer.
+- **Offline.** A midnight strip. If the live connection drops, it says it is reconnecting and offers Retry.
+
+## Match moment
+
+A charcoal sheet. Behind it, a slow ember in champagne and a little russet. No confetti, no gradient flood. The line is “Take your time. There is no timer.”
