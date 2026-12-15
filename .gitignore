@@ -1,0 +1,14 @@
+node_modules
+dist
+/data
+/uploads
+.env
+.env.*
+!.env.example
+*.db
+.DS_Store
+*.local
+.pglite
+.vite
+playwright-report
+test-results
