@@ -1,8 +1,8 @@
 function Tick() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="7" fill="#2a0e3d" />
-      <path d="M4.5 8.2 6.7 10.4 11.5 5.6" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="8" cy="8" r="7" fill="#e4d2b4" />
+      <path d="M4.5 8.2 6.7 10.4 11.5 5.6" fill="none" stroke="#16130f" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }

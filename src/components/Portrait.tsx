@@ -10,7 +10,7 @@ function initials(name: string): string {
 }
 
 function MotifMark({ kind }: { kind: Motif }) {
-  const stroke = "#2a211c";
+  const stroke = "#f4efe6";
   const common = {
     fill: "none",
     stroke,
@@ -44,7 +44,7 @@ function MotifMark({ kind }: { kind: Motif }) {
       return (
         <g {...common}>
           <circle cx="52" cy="418" r="16" />
-          <circle cx="52" cy="418" r="3" fill="#2a211c" stroke="none" />
+          <circle cx="52" cy="418" r="3" fill="#f4efe6" stroke="none" />
           <path d="M52 402 v32 M36 418 h32" />
         </g>
       );
@@ -64,17 +64,17 @@ export function Portrait({ profile }: { profile: Profile }) {
         </linearGradient>
       </defs>
       <rect width="360" height="480" fill={`url(#${gid})`} />
-      <circle cx="300" cy="70" r="90" fill="#fffaf4" opacity="0.18" />
-      <circle cx="40" cy="300" r="70" fill="#2a211c" opacity="0.05" />
+      <circle cx="300" cy="70" r="90" fill="#f4efe6" opacity="0.08" />
+      <circle cx="180" cy="228" r="86" fill="#0c0b0a" opacity="0.38" />
       <text
         x="180"
         y="250"
         textAnchor="middle"
         fontFamily="Fraunces, Palatino, Georgia, serif"
-        fontSize="108"
-        fontWeight="560"
-        fill="#2a211c"
-        opacity="0.82"
+        fontSize="92"
+        fontWeight="500"
+        fill="#f4efe6"
+        opacity="0.94"
       >
         {initials(profile.name)}
       </text>
