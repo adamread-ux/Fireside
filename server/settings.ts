@@ -17,6 +17,7 @@ const EDITABLE = new Set([
   "require_id_to_message",
   "retention_days",
   "video_auto_approve",
+  "interest_overlap",
 ]);
 
 export function setSetting(key: string, value: string): boolean {
@@ -24,6 +25,9 @@ export function setSetting(key: string, value: string): boolean {
   if (key === "retention_days") {
     const days = Number(value);
     if (!Number.isInteger(days) || days < 30 || days > 3650) return false;
+  } else if (key === "interest_overlap") {
+    const overlap = Number(value);
+    if (!Number.isInteger(overlap) || overlap < 0 || overlap > 15) return false;
   } else if (value !== "0" && value !== "1") {
     return false;
   }

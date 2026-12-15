@@ -1,9 +1,10 @@
 import { milesBetween, townByName } from "../shared/towns.ts";
+import { passesInterestThreshold, sharedInterestNames } from "../shared/interests.ts";
 import { compatible, type MatchPerson } from "../shared/profile.ts";
 import { londonDay, roundedMiles } from "../shared/safety.ts";
 import { all, run } from "./db.ts";
 import { detailsOf, interestsOf, loadProfile, PROFILE_SQL, promptsOf, toPublic, type ProfileRow } from "./people.ts";
-import { flag } from "./settings.ts";
+import { flag, setting } from "./settings.ts";
 
 function asMatch(row: ProfileRow, distanceMiles: number): MatchPerson {
   return {
@@ -17,7 +18,9 @@ function asMatch(row: ProfileRow, distanceMiles: number): MatchPerson {
   };
 }
 
-export function eligible(viewer: ProfileRow): { row: ProfileRow; score: number; reasons: string[]; miles: number }[] {
+type Candidate = { row: ProfileRow; score: number; reasons: string[]; miles: number; shared: number };
+
+export function eligible(viewer: ProfileRow): Candidate[] {
   const home = townByName(viewer.town);
   if (!home) return [];
   const showSamples = flag("show_samples", true);
@@ -48,11 +51,13 @@ export function eligible(viewer: ProfileRow): { row: ProfileRow; score: number; 
       if (miles > viewer.distance_miles) return null;
       const age = years(row.date_of_birth);
       if (age < viewer.age_min || age > viewer.age_max) return null;
-      const fit = compatible(viewerMatch, asMatch(row, miles));
+      const other = asMatch(row, miles);
+      const fit = compatible(viewerMatch, other);
       if (!fit.ok) return null;
-      return { row, score: fit.score, reasons: fit.reasons, miles };
+      const shared = sharedInterestNames(viewerMatch.interests, other.interests).length;
+      return { row, score: fit.score, reasons: fit.reasons, miles, shared };
     })
-    .filter((item): item is { row: ProfileRow; score: number; reasons: string[]; miles: number } => item != null);
+    .filter((item): item is Candidate => item != null);
   ranked.sort((a, b) => b.score - a.score || a.row.user_id.localeCompare(b.row.user_id));
   return ranked;
 }
@@ -76,12 +81,24 @@ export function present(
   };
 }
 
+export function interestMinimum(viewer: ProfileRow): number {
+  if (viewer.interest_min == null) {
+    const site = Number(setting("interest_overlap", "3"));
+    return Number.isInteger(site) && site >= 0 ? site : 3;
+  }
+  return Math.max(0, Number(viewer.interest_min));
+}
+
 export function todaysSpark(viewer: ProfileRow) {
   const day = londonDay();
+  const interestThreshold = interestMinimum(viewer);
   if (viewer.discovery_paused === 1) {
-    return { day, paused: true, people: [], extraAvailable: 0 };
+    return { day, paused: true, people: [], extraAvailable: 0, interestThreshold, emptyBecauseThreshold: false, blockedByThreshold: 0 };
   }
-  const pool = eligible(viewer);
+  const everyone = eligible(viewer);
+  const pool = everyone.filter((item) => passesInterestThreshold(item.shared, interestThreshold));
+  const emptyBecauseThreshold = pool.length === 0 && everyone.length > 0 && interestThreshold > 0;
+  const blockedByThreshold = everyone.length - pool.length;
   const poolIds = new Set(pool.map((item) => item.row.user_id));
   let stored = all<{ target_id: string; reasons: string; position: number }>(
     "SELECT target_id, reasons, position FROM sparks WHERE user_id = ? AND day = ? ORDER BY position ASC",
@@ -114,7 +131,7 @@ export function todaysSpark(viewer: ProfileRow) {
     });
   const picked = new Set(stored.map((row) => row.target_id));
   const extraAvailable = pool.filter((item) => !picked.has(item.row.user_id)).length;
-  return { day, paused: false, people, extraAvailable };
+  return { day, paused: false, people, extraAvailable, interestThreshold, emptyBecauseThreshold, blockedByThreshold };
 }
 
 export function extraSpark(viewer: ProfileRow) {
@@ -126,6 +143,7 @@ export function extraSpark(viewer: ProfileRow) {
     ),
   );
   const people = eligible(viewer)
+    .filter((item) => passesInterestThreshold(item.shared, interestMinimum(viewer)))
     .filter((item) => !picked.has(item.row.user_id))
     .slice(0, 8)
     .map((item) => present(viewer, item));

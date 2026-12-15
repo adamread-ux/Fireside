@@ -13,6 +13,7 @@ import {
   type Intention,
   type Pace,
 } from "./copy.ts";
+import { interestReason } from "./interests.ts";
 import { activityOf, mentionsChildDetail, roundedMiles, type Activity } from "./safety.ts";
 
 export type Mode = "flexible" | "dealbreaker";
@@ -242,9 +243,8 @@ export function compatible(viewer: MatchPerson, other: MatchPerson, now = Date.n
 
   const shared = viewer.interests.filter((interest) => other.interests.includes(interest));
   if (shared.length) {
-    score += Math.min(24, shared.length * 6);
-    const list = shared.slice(0, 2).join(" and ").toLowerCase();
-    ranked.push({ weight: 60, text: `You both like ${list}.` });
+    score += Math.min(36, shared.length * 6);
+    ranked.push({ weight: 110, text: interestReason(shared) });
   }
 
   const sharedTime = a.availability.filter((item) => b.availability.includes(item));

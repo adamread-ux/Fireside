@@ -103,6 +103,7 @@ export function adminOverview(now = Date.now()) {
     sampleAutoLike: flag("sample_auto_like"),
     requireIdToMessage: flag("require_id_to_message", true),
     retentionDays: Number(setting("retention_days", "365")),
+    interestOverlap: Number(setting("interest_overlap", "3")) || 3,
     revenue: {
       live: false,
       collected: "£0.00",

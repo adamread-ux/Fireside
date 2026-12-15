@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { InterestPicker } from "../components/InterestPicker";
 import { Recorder } from "../components/Recorder";
 import { IdBadge, VerifiedBadge } from "../components/VerifiedBadge";
 import { PRICE } from "../data/content";
@@ -7,16 +8,18 @@ import { useTitle } from "../lib/useTitle";
 import { useApp } from "../state/store";
 
 export function Profile() {
-  const { me, uploadVideo, uploadVoice, saveDetails, logout } = useApp();
+  const { me, uploadVideo, uploadVoice, saveDetails, saveAbout, logout } = useApp();
   const navigate = useNavigate();
   useTitle("You");
   const [retake, setRetake] = useState(false);
   const [saving, setSaving] = useState(false);
   const [story, setStory] = useState(me?.details?.story ?? "");
+  const [interests, setInterests] = useState(me?.interests ?? []);
   const [saved, setSaved] = useState("");
   useEffect(() => {
     setStory(me?.details?.story ?? "");
-  }, [me?.details?.story]);
+    setInterests(me?.interests ?? []);
+  }, [me?.details?.story, me?.interests]);
 
   if (!me) return null;
 
@@ -88,13 +91,14 @@ export function Profile() {
             >
               Record a voice intro
             </button>
-            <div className="towns">
-              {me.interests.map((interest) => (
-                <span className="chip" key={interest}>
-                  {interest}
-                </span>
-              ))}
-            </div>
+            <h2 className="section-title">Interests</h2>
+            <InterestPicker
+              selected={interests}
+              onChange={(next) => {
+                setInterests(next);
+                if (next.length >= 5 && me.prompts.length >= 2) void saveAbout(me.prompts, next);
+              }}
+            />
             <Link to="/events" className="row-link">
               <span>Meet-ups</span>
               <strong>Kent events</strong>

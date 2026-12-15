@@ -31,6 +31,46 @@ export function Settings() {
             Closer towns, about 15 miles
           </button>
         </div>
+        <h2 className="section-title">Interests in common</h2>
+        <p className="help" data-testid="interest-threshold">
+          Today’s Spark looks for people who share at least {me.interestMin ?? me.siteInterestMin ?? 3} of your interests.
+          A higher number is pickier. Zero means interests don’t have to overlap. Dealbreakers, such as smoking if you set one, still come first.
+        </p>
+        <div className="nudge-actions">
+          <button
+            type="button"
+            className="btn btn-line"
+            onClick={() => {
+              const current = me.interestMin ?? me.siteInterestMin ?? 3;
+              void api("/api/me/profile", {
+                method: "PATCH",
+                body: JSON.stringify({ interestMin: Math.max(0, current - 1) }),
+              }).then(() => window.location.reload());
+            }}
+          >
+            Loosen
+          </button>
+          <button
+            type="button"
+            className="btn btn-line"
+            onClick={() => {
+              const current = me.interestMin ?? me.siteInterestMin ?? 3;
+              void api("/api/me/profile", {
+                method: "PATCH",
+                body: JSON.stringify({ interestMin: Math.min(15, current + 1) }),
+              }).then(() => window.location.reload());
+            }}
+          >
+            Tighten
+          </button>
+        </div>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => void api("/api/me/profile", { method: "PATCH", body: JSON.stringify({ interestMin: null }) }).then(() => window.location.reload())}
+        >
+          Use Fireside’s usual number
+        </button>
         <h2 className="section-title">Fireside Focus</h2>
         <p className="help">Pause your profile in discovery and keep your chats. You can turn this back on.</p>
         <button type="button" className="btn btn-line" onClick={() => void focus(!me.discoveryPaused)}>

@@ -2,6 +2,7 @@ import { milesBetween, townByName } from "../shared/towns.ts";
 import { activityFor, publicFamily, readDetails, religionShown, type ProfileDetails } from "../shared/profile.ts";
 import { roundedMiles } from "../shared/safety.ts";
 import { all, get } from "./db.ts";
+import { setting } from "./settings.ts";
 
 export type Visual = { from: string; to: string; motif: string };
 export type Prompt = { question: string; answer: string };
@@ -43,6 +44,7 @@ export type ProfileRow = {
   notify_messages: number;
   notify_matches: number;
   notify_dates: number;
+  interest_min: number | null;
 };
 
 export const PROFILE_SQL = `
@@ -194,6 +196,8 @@ export function mePayload(row: ProfileRow) {
     notifyMessages: row.notify_messages !== 0,
     notifyMatches: row.notify_matches !== 0,
     notifyDates: row.notify_dates !== 0,
+    interestMin: row.interest_min == null ? null : Number(row.interest_min),
+    siteInterestMin: Number(setting("interest_overlap", "3")) || 3,
   };
 }
 

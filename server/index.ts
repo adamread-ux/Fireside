@@ -4,10 +4,12 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { app } from "./app.ts";
 import { sessionSecret } from "./auth.ts";
 import { seedIfEmpty } from "./seed.ts";
+import { migrateInterests } from "./interest-migrate.ts";
 import { fillSampleDetails } from "./sample-details.ts";
 
 seedIfEmpty();
 fillSampleDetails();
+migrateInterests();
 sessionSecret();
 
 const port = Number(process.env.PORT || 8787);
