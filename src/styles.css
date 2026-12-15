@@ -32,10 +32,11 @@ html, body, #root { height: 100%; }
 body {
   margin: 0;
   background:
-    radial-gradient(ellipse at top, #ffe4ef, var(--paper) 55%);
+    radial-gradient(ellipse at top, rgba(255, 176, 32, 0.28), transparent 42%),
+    var(--charcoal);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 16.5px;
+  font-size: 1.05rem;
   line-height: 1.5;
 }
 
@@ -214,10 +215,15 @@ img, svg, video { max-width: 100%; }
 
 .btn { width: 100%; }
 
-.btn-clay, .send, .like-btn {
-  background: var(--sunset);
+.btn-clay, .send {
+  background: var(--charcoal);
+  color: var(--cream);
+  box-shadow: 0 10px 24px rgba(36, 28, 24, 0.18);
+}
+.like-btn {
+  background: var(--sunset-wide);
   color: var(--plum);
-  box-shadow: 0 10px 24px rgba(255, 46, 126, 0.28);
+  box-shadow: 0 10px 24px rgba(255, 176, 32, 0.28);
 }
 
 .btn-clay:hover, .send:hover, .like-btn:hover { filter: saturate(1.08) brightness(1.03); }
@@ -1022,32 +1028,39 @@ img, svg, video { max-width: 100%; }
 
 .hero {
   margin: 0 -18px 22px;
-  padding: 8px 22px 26px;
+  padding: 8px 22px 28px;
   border-radius: 0 0 36px 36px;
-  background: var(--sunset-wide);
-  color: var(--plum);
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 176, 32, 0.55), transparent 46%),
+    radial-gradient(ellipse at 90% 20%, rgba(255, 77, 77, 0.28), transparent 40%),
+    var(--charcoal);
+  color: var(--cream);
 }
 
 .hero .lede,
 .hero .help,
-.hero .eyebrow { color: var(--plum); }
+.hero .eyebrow,
+.hero .wordmark { color: var(--cream); }
 
 .hero .btn-clay {
   margin-top: 8px;
-  background: var(--plum);
-  color: #fff;
-  box-shadow: 0 14px 30px rgba(42, 14, 61, 0.28);
+  background: var(--amber);
+  color: var(--charcoal);
+  box-shadow: 0 14px 30px rgba(255, 176, 32, 0.25);
 }
 
-.hero .help a { color: var(--plum); font-weight: 800; }
+.hero .help a { color: var(--amber); font-weight: 800; }
 
 .match-sheet {
   position: relative;
   background:
-    linear-gradient(180deg, rgba(255, 176, 32, 0.35), transparent 42%),
-    #fff;
+    radial-gradient(ellipse at 50% 0%, rgba(255, 176, 32, 0.45), transparent 55%),
+    var(--charcoal);
+  color: var(--cream);
   text-align: center;
 }
+.match-sheet .help, .match-sheet p { color: #f3e6d4; }
+.match-sheet .btn-ghost { color: var(--cream); }
 
 .confetti {
   position: absolute;
@@ -1111,18 +1124,36 @@ img, svg, video { max-width: 100%; }
 .reasons { margin: 8px 0 12px; padding-left: 18px; }
 .reasons li { margin: 4px 0; }
 .ideas { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
-.flame {
+.ember {
   position: absolute;
-  width: 140px;
-  height: 140px;
-  left: calc(50% - 70px);
-  top: 18%;
+  left: 50%;
+  top: 28%;
+  width: 220px;
+  height: 220px;
+  margin-left: -110px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 176, 32, 0.9), rgba(255, 46, 126, 0.15) 70%, transparent 72%);
-  animation: flame 1.4s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255, 196, 92, 0.95) 0%, rgba(255, 77, 77, 0.35) 42%, transparent 70%);
+  filter: blur(2px);
+  animation: ember 2.8s ease-in-out infinite;
   pointer-events: none;
 }
-@keyframes flame { 50% { transform: scale(1.08); opacity: 0.85; } }
+@keyframes ember {
+  0% { transform: scale(0.72); opacity: 0.45; }
+  40% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.08); opacity: 0.55; }
+}
+.skeleton { height: 14px; margin: 8px 0; border-radius: 8px; background: linear-gradient(90deg, #efe4d4, #fffaf4, #efe4d4); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.skeleton.tall { height: 120px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metric-grid article { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+.metric-grid strong { display: block; font-family: var(--display); font-size: 1.4rem; }
+.metric-grid span { color: var(--ink-soft); font-size: 0.85rem; }
+.question-card, .bubble audio, .bubble video { margin-top: 6px; }
+.bubble-actions, .bubble-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bubble-actions button { border: 0; background: transparent; color: inherit; min-height: 32px; }
+.page { animation: rise 0.28s ease; }
+@keyframes rise { from { opacity: 0.6; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .flame, .skeleton { animation: none; }
+  .ember, .skeleton, .page { animation: none; }
 }

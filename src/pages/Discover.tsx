@@ -167,12 +167,7 @@ export function Discover() {
       )}
       {match && (
         <div className="backdrop" data-testid="match-dialog">
-          <div className="flame" aria-hidden="true" />
-          <div className="confetti" aria-hidden="true">
-            {Array.from({ length: 14 }, (_, index) => (
-              <i key={index} style={{ left: `${(index * 17) % 100}%`, animationDelay: `${(index % 6) * 0.08}s` }} />
-            ))}
-          </div>
+          <div className="ember" aria-hidden="true" />
           <div className="sheet match-sheet" role="dialog" aria-modal="true" aria-labelledby="match-title">
             <Mark />
             <p className="eyebrow">A mutual spark</p>

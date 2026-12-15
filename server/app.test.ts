@@ -118,6 +118,19 @@ test("two members can match, talk, plan a date, report, cancel and delete", asyn
   const scam = await call(`/api/chats/${matchId}/messages`, { cookie: ben.cookie, body: { text: "Send me bitcoin on telegram" } });
   assert.equal(scam.status, 200);
   assert.match(String(scam.data.cautionNote), /Take care/);
+  const sent = message.data.chat as { messages: { id: string }[] };
+  const messageId = sent.messages[sent.messages.length - 1].id;
+  assert.equal((await call(`/api/chats/${matchId}/messages/${messageId}/react`, { cookie: ben.cookie, body: { emoji: "❤️" } })).status, 200);
+  assert.equal((await call(`/api/chats/${matchId}/messages/${messageId}`, { method: "PATCH", cookie: ada.cookie, body: { text: "Hello from Maidstone, properly." } })).status, 200);
+  const found = await call(`/api/search?q=properly`, { method: "GET", cookie: ada.cookie });
+  assert.ok((found.data.hits as unknown[]).length >= 1);
+  const voice = await call(`/api/chats/${matchId}/voice`, { method: "POST", cookie: ada.cookie, raw: Buffer.alloc(800), headers: { "content-type": "audio/webm" } });
+  assert.equal(voice.status, 200, JSON.stringify(voice.data));
+  const founder = await call("/api/auth/login", { body: { email: "adam@fireside.test", password: "admin-pass-123" } });
+  const dash = await call("/api/admin/stats", { method: "GET", cookie: founder.cookie });
+  assert.equal(dash.status, 200);
+  assert.equal((dash.data.revenue as { collected: string }).collected, "£0.00");
+  assert.equal(typeof (dash.data as { confirmedDates: number }).confirmedDates, "number");
 
   const ice = await call(`/api/chats/${matchId}/icebreakers`, { cookie: ada.cookie, method: "GET" });
   assert.equal(ice.data.autoSend, false);

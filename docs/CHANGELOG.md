@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Batch 2
+
+- The frame is charcoal and cream, with amber for the main invitation and sunset kept for “say hello” and the match. The mutual-match moment is a slow ember, not a burst of confetti.
+- Chat follows a live stream and reconnects if it drops. Polling those screens has stopped. Voice notes, reactions, reply, edit for 15 minutes, typing (with the privacy switch), read receipts, search and delivery states are on the conversation. Short video waits until both people allow it.
+- Your profile can hold a voice intro and a short story that saves itself. Shared questions and Second Spark were already in the first batch and stay.
+- The founder dashboard shows members, activity, areas, verification (labelled as preview), completion, match and conversation rates, confirmed dates, cancellations, reports, suspicious accounts, errors, feedback themes and £0 revenue.
+- Joining saves intentions as you go, and the draft survives leaving the screen. A slow connection shows a banner with Retry.
+
+## First batch
+
 Built on the beta, without deploying to production.
 
 ### Today’s Spark and matching

@@ -60,8 +60,23 @@ export function Onboarding() {
   }, [me]);
 
   useEffect(() => {
-    sessionStorage.setItem("fireside-join", JSON.stringify({ email, name, dob, town }));
-  }, [email, name, dob, town]);
+    sessionStorage.setItem("fireside-join", JSON.stringify({ email, name, dob, town, intention, pace, answers, interests }));
+  }, [email, name, dob, town, intention, pace, answers, interests]);
+
+  useEffect(() => {
+    if (!me || step !== 3) return;
+    const timer = window.setTimeout(() => {
+      void saveDetails({
+        intention: intention as "long-term",
+        pace: pace as "message_first",
+        hasChildren: (hasChildren || "") as "yes",
+        hasChildrenVisibility: showChildren ? "profile" : "hidden",
+      }).catch(() => undefined);
+    }, 800);
+    return () => window.clearTimeout(timer);
+    // saveDetails is recreated each render; the fields are the trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me, step, intention, pace, hasChildren, showChildren]);
 
   if (me?.finishedIntro) return <Navigate to="/discover" replace />;
   if (step === 7) return <Membership intro onRetake={() => setStep(5)} />;

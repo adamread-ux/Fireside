@@ -23,7 +23,13 @@ These are the highest-leverage gaps from the register that a small team can make
 | R21 | Parents hiding children | “I have children” is optional and hidden unless they choose to show it. No names, schools or routines. The server rejects text that looks like those. |
 | R25, R24 | Wanting to meet in person, without a gimmick | Admin-created meet-ups with a capacity, a public venue, safety text and a way to report the event. |
 
-Also in this branch, because they make the above usable: a warmer charcoal and cream frame with the sunset buttons kept, bottom navigation, an offline note, haptics where the phone allows them, and tests for the main journeys.
+Also in this branch: a charcoal and cream design with amber and a slow ember when you match (sunset stays on “say hello”), live chat with reconnect, voice notes, reactions, reply and edit, a voice intro and a story, the founder dashboard, autosave while joining, skeletons, and a slow-connection retry.
+
+## Still open inside the product, before a provider
+
+- Photo-taking in the profile editor is on the server. The screen for extra photos is not polished yet.
+- “Did you meet?” is stored from the date screen’s API. The chat does not yet ask it in a gentle sentence (R11).
+- Outing protection and a discreet mode still wait for LGBTQ+ testers (R22).
 
 ## Next — do this before a public launch
 

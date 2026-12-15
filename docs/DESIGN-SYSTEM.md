@@ -1,6 +1,6 @@
 # Fireside design system
 
-A warm, grown-up phone UI. Sunset stays on the main buttons. The frame is cream and charcoal so the app feels less like a sweet shop and more like a room you would sit in.
+A warm, grown-up phone UI. Charcoal holds the chrome. Cream holds the pages. Amber invites. Sunset is reserved for saying hello.
 
 ## Colour
 
@@ -17,9 +17,13 @@ A warm, grown-up phone UI. Sunset stays on the main buttons. The frame is cream 
 | `--plum` | `#2a0e3d` | Wordmark, text on sunset buttons |
 | `--moss` | `#0f6b4c` | Success notes |
 
-Primary buttons use the sunset gradient with plum text. Plum on that bright fill keeps the words readable. Do not put small white type on `#ff2e7e`.
+The phone sits on a charcoal ground with a warm amber glow. Inside, pages are cream. Primary buttons are charcoal with cream type. The landing invitation is amber with charcoal type. “Say hello” keeps the sunset, with plum type so the words stay readable. Do not put small white type on `#ff2e7e`.
 
-The bottom nav is charcoal with cream labels. The active item is amber. Amber on charcoal is the one bright moment in the chrome.
+The bottom nav is charcoal with cream labels. The active item is amber.
+
+## Match moment
+
+A mutual yes opens a charcoal sheet. Behind it, an ember grows and settles over about three seconds. There is no confetti. `prefers-reduced-motion` holds the ember still. The words are “You and … both said yes” and “There’s no timer.”
 
 ## Type
 
@@ -31,7 +35,7 @@ The bottom nav is charcoal with cream labels. The active item is amber. Amber on
 ## Space, radius, motion
 
 - Page padding 18px. Cards radius 18–24px. Buttons radius 18px, at least 52px tall. Nav items at least 52px, with the home-indicator inset.
-- Motion is short. A mutual match shows a soft flame glow plus a little confetti. `prefers-reduced-motion` turns that off.
+- Pages ease in by a few pixels. A mutual match is the ember described above. `prefers-reduced-motion` turns both off.
 - `navigator.vibrate` runs on “say hello” and on a match, and only if the person has not asked for reduced motion.
 
 ## Components
@@ -41,9 +45,7 @@ The bottom nav is charcoal with cream labels. The active item is amber. Amber on
 - **Forms.** Label above the field. Errors in a `note warn` with `role="alert"`.
 - **Nav.** Today, Matches, Chats, You. Chat threads hide the nav so the composer sits in the thumb zone.
 - **Empty.** A sentence that says what is true (“No real members within your distance yet”) and one next step.
-- **Loading.** The first paint is the wordmark. Lists can use a shimmer block (`.skeleton`) where a fetch is slow.
-- **Offline.** A charcoal strip: “You’re offline. We’ll try again when you’re back.” Coming back online refreshes.
-
-## Match moment
-
-The dialog says “A mutual spark” and “There’s no timer.” The flame is decorative. It is not a score.
+- **Loading.** The first paint is the wordmark. A slow list uses a shimmer block (`.skeleton`).
+- **Empty.** Honest and short, with one next step.
+- **Error.** A warm note with `role="alert"`, and the words the person can act on. Chat keeps the unsent text.
+- **Offline.** A charcoal strip. If the live connection drops while you are still online, it says it is reconnecting and offers Retry.

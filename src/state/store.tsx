@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../lib/api";
 import type { ProfileDetails } from "../../shared/profile";
 import type { Profile, Prompt, ReportReason } from "../types";
@@ -32,6 +32,7 @@ export type Me = {
   showTyping?: boolean;
   mediaOptIn?: boolean;
   selfieStatus?: string;
+  voiceUrl?: string | null;
 };
 
 export type ChatMessage = {
@@ -42,6 +43,7 @@ export type ChatMessage = {
   caution?: boolean;
   cautionNote?: string;
   kind?: string;
+  mediaUrl?: string | null;
   delivery?: "sent" | "read" | null;
   editedAt?: number | null;
   held?: boolean;
@@ -69,6 +71,8 @@ export type Thread = {
   unread: boolean;
   nudge: boolean;
   quietDays: number;
+  typing?: boolean;
+  mediaOptIn?: { mine: boolean; theirs: boolean; open: boolean };
 };
 
 type Store = {
@@ -94,7 +98,14 @@ type Store = {
   pass: (profileId: string) => Promise<void>;
   undoPass: (profileId: string) => Promise<void>;
   clearPasses: () => Promise<void>;
-  send: (matchId: string, text: string) => Promise<void>;
+  link: "live" | "reconnecting" | "offline";
+  send: (matchId: string, text: string, replyTo?: string) => Promise<void>;
+  editMessage: (matchId: string, messageId: string, text: string) => Promise<void>;
+  react: (matchId: string, messageId: string, emoji: string) => Promise<void>;
+  sendVoice: (matchId: string, blob: Blob) => Promise<void>;
+  sendClip: (matchId: string, blob: Blob) => Promise<void>;
+  allowMedia: (matchId: string) => Promise<void>;
+  uploadVoice: (blob: Blob, seconds: number) => Promise<void>;
   closeChat: (matchId: string, text: string) => Promise<void>;
   stillKeen: (matchId: string) => Promise<void>;
   markRead: (matchId: string) => Promise<void>;
@@ -119,6 +130,8 @@ export function Provider({ children }: { children: ReactNode }) {
   const [spark, setSpark] = useState<SparkState | null>(null);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [blocks, setBlocks] = useState<Profile[]>([]);
+  const [link, setLink] = useState<"live" | "reconnecting" | "offline">("live");
+  const refreshRef = useRef<(next?: Me | null) => Promise<void>>(async () => undefined);
 
   async function refresh(next = me) {
     if (!next?.finishedIntro) {
@@ -138,6 +151,7 @@ export function Provider({ children }: { children: ReactNode }) {
     setThreads(chats.chats);
     setBlocks(blocked.people);
   }
+  refreshRef.current = refresh;
 
   useEffect(() => {
     api<{ me: Me; suspended?: boolean; suspensionNote?: string }>("/api/me")
@@ -153,6 +167,47 @@ export function Provider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (!me?.finishedIntro || suspended) return;
+    let stopped = false;
+    let source: EventSource | null = null;
+    let last = "";
+    let wait = 1000;
+    let timer = 0;
+    const open = () => {
+      if (stopped) return;
+      source = new EventSource("/api/stream");
+      source.onopen = () => {
+        wait = 1000;
+        setLink("live");
+      };
+      source.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data) as { rev?: string };
+          if (!data.rev || data.rev === last) return;
+          const first = last === "";
+          last = data.rev;
+          if (!first) void refreshRef.current(me);
+        } catch {
+          // A bad frame should not tear the chat down.
+        }
+      };
+      source.onerror = () => {
+        source?.close();
+        if (stopped) return;
+        setLink(navigator.onLine ? "reconnecting" : "offline");
+        timer = window.setTimeout(open, wait);
+        wait = Math.min(wait * 2, 12000);
+      };
+    };
+    open();
+    return () => {
+      stopped = true;
+      source?.close();
+      window.clearTimeout(timer);
+    };
+  }, [me?.id, me?.finishedIntro, suspended]);
+
   async function adopt(data: { me: Me }) {
     setMe(data.me);
     if (data.me.finishedIntro) await refresh(data.me);
@@ -161,6 +216,7 @@ export function Provider({ children }: { children: ReactNode }) {
   const store: Store = {
     ready,
     me,
+    link,
     suspended,
     suspensionNote,
     discover,
@@ -218,9 +274,39 @@ export function Provider({ children }: { children: ReactNode }) {
       await api("/api/passes", { method: "DELETE" });
       await refresh(me);
     },
-    send: async (matchId, text) => {
-      const data = await api<{ chat: Thread }>(`/api/chats/${matchId}/messages`, { method: "POST", body: JSON.stringify({ text }) });
+    send: async (matchId, text, replyTo) => {
+      const data = await api<{ chat: Thread }>(`/api/chats/${matchId}/messages`, { method: "POST", body: JSON.stringify({ text, replyTo }) });
       setThreads((current) => current.map((thread) => (thread.id === matchId ? data.chat : thread)));
+    },
+    editMessage: async (matchId, messageId, text) => {
+      const data = await api<{ chat: Thread }>(`/api/chats/${matchId}/messages/${messageId}`, { method: "PATCH", body: JSON.stringify({ text }) });
+      setThreads((current) => current.map((thread) => (thread.id === matchId ? data.chat : thread)));
+    },
+    react: async (matchId, messageId, emoji) => {
+      const data = await api<{ chat: Thread }>(`/api/chats/${matchId}/messages/${messageId}/react`, { method: "POST", body: JSON.stringify({ emoji }) });
+      setThreads((current) => current.map((thread) => (thread.id === matchId ? data.chat : thread)));
+    },
+    sendVoice: async (matchId, blob) => {
+      const response = await fetch(`/api/chats/${matchId}/voice`, { method: "POST", credentials: "include", headers: { "content-type": blob.type || "audio/webm", "x-fireside": "1" }, body: blob });
+      const data = (await response.json()) as { chat?: Thread; error?: string };
+      if (!response.ok || !data.chat) throw new Error(data.error || "That voice note didn’t send.");
+      setThreads((current) => current.map((thread) => (thread.id === matchId ? data.chat! : thread)));
+    },
+    sendClip: async (matchId, blob) => {
+      const response = await fetch(`/api/chats/${matchId}/media`, { method: "POST", credentials: "include", headers: { "content-type": blob.type || "video/webm", "x-fireside": "1" }, body: blob });
+      const data = (await response.json()) as { chat?: Thread; error?: string };
+      if (!response.ok || !data.chat) throw new Error(data.error || "That clip didn’t send.");
+      setThreads((current) => current.map((thread) => (thread.id === matchId ? data.chat! : thread)));
+    },
+    allowMedia: async (matchId) => {
+      const data = await api<{ chat: Thread }>(`/api/chats/${matchId}/media-opt-in`, { method: "POST" });
+      setThreads((current) => current.map((thread) => (thread.id === matchId ? data.chat : thread)));
+    },
+    uploadVoice: async (blob, seconds) => {
+      const response = await fetch("/api/me/voice", { method: "POST", credentials: "include", headers: { "content-type": blob.type || "audio/webm", "x-audio-seconds": String(seconds), "x-fireside": "1" }, body: blob });
+      const data = (await response.json()) as { me?: Me; error?: string };
+      if (!response.ok || !data.me) throw new Error(data.error || "We couldn’t save that voice intro.");
+      await adopt({ me: data.me });
     },
     closeChat: async (matchId, text) => {
       const data = await api<{ chat: Thread }>(`/api/chats/${matchId}/close`, { method: "POST", body: JSON.stringify({ text }) });

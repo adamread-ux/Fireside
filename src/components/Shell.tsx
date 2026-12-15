@@ -50,7 +50,7 @@ function IconYou() {
 }
 
 export function Shell() {
-  const { threads, refresh } = useApp();
+  const { threads, refresh, link } = useApp();
   const inThread = useMatch("/chats/:id");
   const needsYou = threads.filter((thread) => !thread.closed && (thread.unread || thread.nudge)).length;
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -71,7 +71,14 @@ export function Shell() {
 
   return (
     <>
-      {offline && <p className="offline">You’re offline. We’ll try again when you’re back.</p>}
+      {(offline || link !== "live") && (
+        <p className="offline" role="status">
+          {offline || link === "offline" ? "You’re offline. We’ll try again when you’re back." : "The connection is slow. Reconnecting…"}
+          <button type="button" onClick={() => void refresh()}>
+            Retry
+          </button>
+        </p>
+      )}
       <div className="screen">
         <Outlet />
       </div>

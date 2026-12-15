@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Recorder } from "../components/Recorder";
 import { IdBadge, VerifiedBadge } from "../components/VerifiedBadge";
@@ -7,11 +7,16 @@ import { useTitle } from "../lib/useTitle";
 import { useApp } from "../state/store";
 
 export function Profile() {
-  const { me, uploadVideo, logout } = useApp();
+  const { me, uploadVideo, uploadVoice, saveDetails, logout } = useApp();
   const navigate = useNavigate();
   useTitle("You");
   const [retake, setRetake] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [story, setStory] = useState(me?.details?.story ?? "");
+  const [saved, setSaved] = useState("");
+  useEffect(() => {
+    setStory(me?.details?.story ?? "");
+  }, [me?.details?.story]);
 
   if (!me) return null;
 
@@ -57,6 +62,32 @@ export function Profile() {
                 <blockquote>{prompt.answer}</blockquote>
               </figure>
             ))}
+            {me.voiceUrl && <audio src={me.voiceUrl} controls preload="none" />}
+            <label className="field">
+              <span>A short story, if you want one</span>
+              <textarea
+                value={story}
+                maxLength={280}
+                rows={3}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setStory(value);
+                  window.clearTimeout(Number(saved));
+                  const timer = window.setTimeout(() => {
+                    void saveDetails({ story: value });
+                  }, 700);
+                  setSaved(String(timer));
+                }}
+              />
+            </label>
+            <p className="help">This saves itself. Humour is welcome. Leave out children’s names and schools.</p>
+            <button
+              type="button"
+              className="btn btn-line"
+              onClick={() => void recordVoiceIntro(uploadVoice)}
+            >
+              Record a voice intro
+            </button>
             <div className="towns">
               {me.interests.map((interest) => (
                 <span className="chip" key={interest}>
@@ -121,4 +152,24 @@ export function Profile() {
       </div>
     </div>
   );
+}
+
+async function recordVoiceIntro(uploadVoice: (blob: Blob, seconds: number) => Promise<void>) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const recorder = new MediaRecorder(stream);
+  const chunks: Blob[] = [];
+  recorder.ondataavailable = (event) => {
+    if (event.data.size) chunks.push(event.data);
+  };
+  const started = Date.now();
+  const blob = await new Promise<Blob>((resolve) => {
+    recorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      resolve(new Blob(chunks, { type: recorder.mimeType || "audio/webm" }));
+    };
+    recorder.start();
+    window.setTimeout(() => recorder.stop(), 8000);
+  });
+  const seconds = Math.max(3, Math.round((Date.now() - started) / 1000));
+  await uploadVoice(blob, seconds);
 }
