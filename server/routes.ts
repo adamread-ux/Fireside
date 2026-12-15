@@ -17,6 +17,7 @@ import {
   type ReportReason,
 } from "../shared/copy.ts";
 import { icebreakers, normaliseDetails, type MatchPerson } from "../shared/profile.ts";
+import { INTEREST_MAX, INTEREST_MIN, isKnownInterest, normaliseInterestList } from "../shared/interests.ts";
 import { mentionsChildDetail, scanMessage, seriousScam } from "../shared/safety.ts";
 import { londonDay } from "../shared/safety.ts";
 import { townByName } from "../shared/towns.ts";
@@ -245,10 +246,19 @@ export function mount(app: Hono) {
       run("UPDATE profiles SET prompts = ? WHERE user_id = ?", JSON.stringify(clean), user.id);
     }
     if (Array.isArray(body.interests)) {
-      const interests = body.interests.map((item) => String(item).trim().slice(0, 24)).filter((item) => item.length >= 2).slice(0, 8);
-      if (interests.length < 3) return c.json({ error: "Pick at least three interests." }, 400);
+      const interests = normaliseInterestList(body.interests.map((item) => String(item).slice(0, 40)));
+      if (interests.length < INTEREST_MIN) return c.json({ error: `Pick at least ${INTEREST_MIN} interests. Five is enough for a good profile.` }, 400);
+      if (interests.length > INTEREST_MAX) return c.json({ error: `Pick up to ${INTEREST_MAX} interests.` }, 400);
+      if (interests.some((item) => !isKnownInterest(item))) return c.json({ error: "Choose interests from the list." }, 400);
       if (interests.some((item) => mentionsChildDetail(item))) return c.json({ error: "Please don't include children's names, schools or routines." }, 400);
       run("UPDATE profiles SET interests = ? WHERE user_id = ?", JSON.stringify(interests), user.id);
+    }
+    if (body.interestMin === null) {
+      run("UPDATE profiles SET interest_min = NULL WHERE user_id = ?", user.id);
+    } else if (body.interestMin != null) {
+      const minimum = Number(body.interestMin);
+      if (!Number.isInteger(minimum) || minimum < 0 || minimum > 15) return c.json({ error: "Choose a number from 0 to 15." }, 400);
+      run("UPDATE profiles SET interest_min = ? WHERE user_id = ?", minimum, user.id);
     }
     if (body.details && typeof body.details === "object") {
       const next = normaliseDetails(body.details, detailsOf(loadProfile(user.id)!));

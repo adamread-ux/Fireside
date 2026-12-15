@@ -33,6 +33,14 @@ Existing rows with `member = 1` and no membership status become `launch_free`. `
 
 Sample profiles with empty `details` get a small set of intentions and pace so Today’s Spark has plain-English reasons in the demo. Real members are not overwritten.
 
+## 003 — interests catalogue
+
+`interest_overlap` is added to settings, default `3`. That is how many interests two people must share before Today’s Spark suggests them.
+
+`profiles.interest_min` is added and left empty. Empty means “use the usual number”. A member can set their own number from 0 to 15. Nothing already saved is deleted.
+
+On startup, each profile’s interest list is tidied: blanks and duplicates go, and the list is capped at 15. The original sixteen interests (Walking, Cooking, Cricket, and so on) are still in the catalogue, so they stay as they were. Sample profiles also gain a few extra interests so the preview can demonstrate a shared three. Real members are not given interests they did not choose.
+
 ## Rolling forward
 
 Deploying this branch runs the migration on boot. It is safe to run twice. Taking a copy of `fireside.db` before the first boot on a server that already has members is the cautious move, because the Render disk can also be wiped by a redeploy for unrelated reasons.

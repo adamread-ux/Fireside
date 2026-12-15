@@ -33,6 +33,8 @@ export type Me = {
   mediaOptIn?: boolean;
   selfieStatus?: string;
   voiceUrl?: string | null;
+  interestMin?: number | null;
+  siteInterestMin?: number;
 };
 
 export type ChatMessage = {
@@ -61,6 +63,9 @@ export type SparkState = {
   extraAvailable: number;
   density: { real: number; samples: number; showSamples: boolean };
   people: SparkCard[];
+  interestThreshold?: number;
+  emptyBecauseThreshold?: boolean;
+  blockedByThreshold?: number;
 };
 
 export type Thread = {

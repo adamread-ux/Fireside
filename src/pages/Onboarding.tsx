@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { IdCheck } from "../components/IdCheck";
 import { Recorder } from "../components/Recorder";
-import { INTERESTS, PROMPTS, TOWNS } from "../data/content";
+import { PROMPTS, TOWNS } from "../data/content";
+import { InterestPicker } from "../components/InterestPicker";
+import { INTEREST_MIN } from "../../shared/interests";
 import { ApiError } from "../lib/api";
 import { useTitle } from "../lib/useTitle";
 import { useApp } from "../state/store";
@@ -41,6 +43,7 @@ export function Onboarding() {
     return initial;
   });
   const [interests, setInterests] = useState<string[]>(me?.interests ?? []);
+  const [morePrompts, setMorePrompts] = useState(false);
   const [consents, setConsents] = useState({ terms: false, privacy: false, age: false, guidelines: false });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,16 +85,8 @@ export function Onboarding() {
   if (step === 7) return <Membership intro onRetake={() => setStep(5)} />;
 
   const filledPrompts = PROMPTS.filter((question) => (answers[question] ?? "").trim().length >= 10);
-  const aboutOk = filledPrompts.length >= 2 && interests.length >= 3;
+  const aboutOk = filledPrompts.length >= 2 && interests.length >= INTEREST_MIN;
   const agreed = consents.terms && consents.privacy && consents.age && consents.guidelines;
-
-  function toggleInterest(interest: string) {
-    setInterests((current) => {
-      if (current.includes(interest)) return current.filter((item) => item !== interest);
-      if (current.length >= 8) return current;
-      return [...current, interest];
-    });
-  }
 
   async function createAccount() {
     setSaving(true);
@@ -301,25 +296,20 @@ export function Onboarding() {
 
         {step === 4 && (
           <>
-            <h1 className="display small">A little about you</h1>
-            <p className="help">Answer at least two prompts, and pick three or more interests. This is saved when you continue.</p>
-            {PROMPTS.map((question) => (
+            <h1 className="display small">What should people know?</h1>
+            <p className="help">Two short answers, then at least five interests. Next you’ll record a 10-second hello. You can change all of this later.</p>
+            {(morePrompts ? PROMPTS : PROMPTS.slice(0, 2)).map((question) => (
               <label className="field" key={question}>
                 <span>{question}</span>
                 <textarea value={answers[question] ?? ""} onChange={(event) => setAnswers((current) => ({ ...current, [question]: event.target.value }))} maxLength={180} rows={3} />
               </label>
             ))}
-            <p className="label">Interests · {interests.length} selected</p>
-            <div className="interest-grid">
-              {INTERESTS.map((interest) => {
-                const on = interests.includes(interest);
-                return (
-                  <button type="button" key={interest} className={on ? "chip press on" : "chip press"} aria-pressed={on} onClick={() => toggleInterest(interest)}>
-                    {interest}
-                  </button>
-                );
-              })}
-            </div>
+            {!morePrompts && (
+              <button type="button" className="btn btn-ghost" onClick={() => setMorePrompts(true)}>
+                Add another answer
+              </button>
+            )}
+            <InterestPicker selected={interests} onChange={setInterests} />
             <button type="button" className="btn btn-clay" disabled={!aboutOk || saving} onClick={() => void savePrompts()}>
               {saving ? "Saving…" : "Continue"}
             </button>

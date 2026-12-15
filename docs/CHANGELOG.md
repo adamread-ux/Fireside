@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Interests in common
+
+- 169 interests, grouped for life in Kent: outdoors, food, music, home, faith, nights in and out, and local things such as coast walks, cricket and hop farms.
+- The picker has categories, search, popular picks, and a limit of 5 to 15.
+- Today’s Spark only suggests someone when you share at least 3 interests. That number can be changed for everyone in the founder dashboard, and each member can loosen or tighten their own. Dealbreakers still come first. If nobody qualifies, the screen says so and offers one tap to loosen it. Cards name the interests you share.
+- Joining asks for two answers first, with the others optional.
+
 ### A quieter room
 
 - The interface is now midnight and cream, with champagne in place of bright amber. Headings are Fraunces. Body type is Outfit. Borders are hairlines, motion is slower, and photographs sit in a soft vignette.

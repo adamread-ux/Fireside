@@ -46,6 +46,7 @@ type Stats = {
   pendingVideos: number;
   autoApprove: boolean;
   revenue: { collected: string; note: string };
+  interestOverlap?: number;
 };
 
 type FlagRow = { id: string; name: string | null; kind: string; detail: string; status: string; created_at: number };
@@ -59,6 +60,7 @@ export function Moderation() {
   const [flags, setFlags] = useState<FlagRow[]>([]);
   const [themes, setThemes] = useState<{ category: string; n: number }[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [overlap, setOverlap] = useState("3");
 
   async function load() {
     const [nextStats, nextReports, nextVideos, nextFlags, nextFeedback] = await Promise.all([
@@ -73,6 +75,7 @@ export function Moderation() {
     setVideos(nextVideos.videos);
     setFlags(nextFlags.flags.filter((flag) => flag.status === "open"));
     setThemes(nextFeedback.themes);
+    if (nextStats.interestOverlap != null) setOverlap(String(nextStats.interestOverlap));
   }
 
   useEffect(() => {
@@ -152,6 +155,26 @@ export function Moderation() {
             </ul>
           </>
         )}
+        <h2 className="section-title">Shared interests</h2>
+        <p className="help">Today’s Spark only shows someone when you share at least this many interests. Members can set their own number. Dealbreakers still come first.</p>
+        <label className="field">
+          <span>Usual number in common</span>
+          <input
+            data-testid="admin-interest-overlap"
+            type="number"
+            min={0}
+            max={15}
+            value={overlap}
+            onChange={(event) => setOverlap(event.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          className="btn btn-clay"
+          onClick={() => void api("/api/admin/settings", { method: "POST", body: JSON.stringify({ key: "interest_overlap", value: overlap }) }).then(load)}
+        >
+          Save the usual number
+        </button>
         <h2 className="section-title">Suspicious accounts</h2>
         {flags.length === 0 && <p className="demo-note">Nothing flagged.</p>}
         <ul className="people">

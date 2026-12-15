@@ -295,9 +295,19 @@ img, svg, video { max-width: 100%; }
 }
 
 .chip.press {
-  border: 1px solid transparent;
-  min-height: 42px;
+  border: 1px solid var(--line);
+  min-height: 48px;
+  padding: 8px 14px;
 }
+.category-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.category-tabs .chip { flex: none; }
 
 .chip.press.on { border-color: #e7c7b6; }
 

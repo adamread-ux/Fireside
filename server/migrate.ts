@@ -25,6 +25,7 @@ export function migrate() {
   addColumn("profiles", "notify_messages", "notify_messages INTEGER NOT NULL DEFAULT 1");
   addColumn("profiles", "notify_matches", "notify_matches INTEGER NOT NULL DEFAULT 1");
   addColumn("profiles", "notify_dates", "notify_dates INTEGER NOT NULL DEFAULT 1");
+  addColumn("profiles", "interest_min", "interest_min INTEGER");
 
   addColumn("messages", "reply_to", "reply_to TEXT");
   addColumn("messages", "edited_at", "edited_at INTEGER");
@@ -173,6 +174,7 @@ export function migrate() {
     ["sample_auto_like", "0"],
     ["require_id_to_message", "0"],
     ["retention_days", "365"],
+    ["interest_overlap", "3"],
   ];
   const insert = db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)");
   for (const [key, value] of defaults) insert.run(key, value);

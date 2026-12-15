@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { api } from "../lib/api";
 import { BlockSheet, ReportSheet } from "../components/ReportSheet";
 import { Mark } from "../components/Mark";
 import { SampleVideo } from "../components/SampleVideo";
@@ -10,7 +11,7 @@ import { useTitle } from "../lib/useTitle";
 import { useApp, type SparkCard } from "../state/store";
 
 export function Discover() {
-  const { me, spark, like, pass, reportPerson, blockPerson } = useApp();
+  const { me, spark, like, pass, reportPerson, blockPerson, refresh } = useApp();
   const navigate = useNavigate();
   useTitle("Today");
   const [match, setMatch] = useState<{ name: string; matchId: string } | null>(null);
@@ -82,7 +83,28 @@ export function Discover() {
           </div>
         )}
 
-        {!spark?.paused && !spark?.heldForReplies && people.length === 0 && (
+        {!spark?.paused && !spark?.heldForReplies && spark?.emptyBecauseThreshold && (
+          <div className="empty" data-testid="interest-empty">
+            <h2>No one shares {spark.interestThreshold} of your interests nearby yet.</h2>
+            <p>
+              {spark.blockedByThreshold} {spark.blockedByThreshold === 1 ? "person is" : "people are"} nearby, but you have fewer interests in common than you asked for. Dealbreakers still apply.
+            </p>
+            <button
+              type="button"
+              className="btn btn-clay"
+              onClick={() =>
+                void api("/api/me/profile", {
+                  method: "PATCH",
+                  body: JSON.stringify({ interestMin: Math.max(0, (spark?.interestThreshold ?? 3) - 1) }),
+                }).then(() => refresh())
+              }
+            >
+              Show people with fewer in common
+            </button>
+          </div>
+        )}
+
+        {!spark?.paused && !spark?.heldForReplies && !spark?.emptyBecauseThreshold && people.length === 0 && (
           <div className="empty">
             <h2>That’s everyone for today.</h2>
             <p>When someone new nearby is ready, they’ll be here. Passing someone doesn’t punish them.</p>
