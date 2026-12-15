@@ -22,8 +22,8 @@ export function Landing() {
           <p className="eyebrow">Kent · ages 30 to 45</p>
           <h1 className="display">Real people who actually reply.</h1>
           <p className="lede">
-            A dating app for singles with a life already underway. Opening in Maidstone, Canterbury and Tunbridge Wells,
-            then the rest of Kent.
+            A dating app for singles with a life already underway. A small daily set of people, a kind way to say no,
+            and one membership with everything included. Opening in Maidstone, Canterbury and Tunbridge Wells.
           </p>
           <Link className="btn btn-clay" to={to} data-testid="start">
             {label}
@@ -58,8 +58,8 @@ export function Landing() {
           <p className="eyebrow">One membership</p>
           <h2>Everything included.</h2>
           <p>
-            No premium tier. No paid unlocks. <strong>{PRICE}/month</strong> is a placeholder while this is a preview —
-            nothing to pay here.
+            No boosts, no coins, no paid visibility. <strong>{PRICE}/month</strong> when payments are connected. Nothing
+            is charged in this preview, and you can cancel in two taps.
           </p>
         </section>
 

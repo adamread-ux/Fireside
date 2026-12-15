@@ -1,18 +1,18 @@
-import { useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Portrait } from "../components/Portrait";
+import { api } from "../lib/api";
 import { formatWhen } from "../lib/format";
 import { useTitle } from "../lib/useTitle";
 import { useApp } from "../state/store";
 
-export function Chats() {
-  const { threads, refresh } = useApp();
-  useTitle("Chats");
+type Hit = { matchId: string; text: string; name: string; at: number };
 
-  useEffect(() => {
-    const timer = window.setInterval(() => void refresh(), 8000);
-    return () => window.clearInterval(timer);
-  }, [refresh]);
+export function Chats() {
+  const { threads } = useApp();
+  useTitle("Chats");
+  const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<Hit[]>([]);
 
   const ordered = [...threads].sort((a, b) => {
     const aAt = a.closed?.at ?? a.messages[a.messages.length - 1]?.at ?? 0;
@@ -26,7 +26,37 @@ export function Chats() {
         <h1 className="top-title">Chats</h1>
       </header>
       <div className="scroll list-page">
-        <p className="demo-note">Messages refresh every few seconds. A quiet chat asks the person who hasn’t replied.</p>
+        <label className="field">
+          <span>Search conversations</span>
+          <input
+            value={query}
+            onChange={(event) => {
+              const value = event.target.value;
+              setQuery(value);
+              if (value.trim().length < 2) {
+                setHits([]);
+                return;
+              }
+              void api<{ hits: Hit[] }>(`/api/search?q=${encodeURIComponent(value)}`).then((data) => setHits(data.hits));
+            }}
+            type="search"
+          />
+        </label>
+        {hits.length > 0 && (
+          <ul className="people">
+            {hits.map((hit) => (
+              <li key={`${hit.matchId}-${hit.at}`}>
+                <Link to={`/chats/${hit.matchId}`} className="person">
+                  <span className="person-copy">
+                    <strong>{hit.name}</strong>
+                    <span>{hit.text}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="demo-note">Chats update as they happen. If the connection drops, they catch up when it returns. A quiet chat still asks the person who hasn’t replied.</p>
         {ordered.length === 0 && (
           <div className="empty">
             <h2>No chats yet</h2>

@@ -30,9 +30,15 @@ export type Profile = {
   idVerified: boolean;
   videoUrl?: string | null;
   isSample?: boolean;
+  intention?: string;
+  pace?: string;
+  hasChildren?: string;
+  activityLabel?: string;
+  distanceLabel?: string;
+  story?: string;
 };
 
-export type ReportReason = "fake" | "inappropriate" | "harassment" | "underage" | "scam" | "other";
+export type ReportReason = "fake" | "impersonation" | "inappropriate" | "harassment" | "underage" | "scam" | "other";
 
 export type ReportStatus = "open" | "dismissed" | "suspended";
 

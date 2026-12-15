@@ -13,7 +13,7 @@ export function Matches() {
         <h1 className="top-title">Matches</h1>
       </header>
       <div className="scroll list-page">
-        <p className="demo-note">A match appears when you have both said yes. Sample members who are open to you match straight away.</p>
+        <p className="demo-note">A match appears when you have both said yes. Sample profiles are fictional and do not like you back unless a demo switch is on.</p>
         {threads.length === 0 && (
           <div className="empty">
             <h2>No matches yet</h2>

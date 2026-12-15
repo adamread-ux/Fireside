@@ -28,6 +28,12 @@ export function Safety() {
           </section>
         ))}
         <section className="feature">
+          <h2>Sharing a plan</h2>
+          <p>
+            When you confirm a date, copy a note for someone you trust and send it yourself. Fireside does not text them, track your location, or watch the evening. A check-in afterwards is a reminder for you, not an emergency service. If you are in danger, call 999.
+          </p>
+        </section>
+        <section className="feature">
           <h2>How reporting works</h2>
           <p>
             Report on a profile or in a chat. Choose a reason, add a note if you want, and send it. The team reviews

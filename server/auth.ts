@@ -21,6 +21,20 @@ export function checkPassword(password: string, hash: string): boolean {
   return bcrypt.compareSync(password, hash);
 }
 
+export function passwordLengthOk(password: string): boolean {
+  return password.length >= 8 && password.length <= 200;
+}
+
+const activitySeen = new Map<string, number>();
+
+export function touchActivity(userId: string) {
+  const now = Date.now();
+  const previous = activitySeen.get(userId) ?? 0;
+  if (now - previous < 10 * 60 * 1000) return;
+  activitySeen.set(userId, now);
+  run("UPDATE profiles SET last_active_at = ? WHERE user_id = ?", now, userId);
+}
+
 let ephemeralSecret: string | null = null;
 
 export function sessionSecret(): string {
@@ -93,6 +107,7 @@ export function requireUser(c: Context): SessionUser | Response {
   const user = currentUser(c);
   if (!user) return c.json({ error: "Please log in." }, 401);
   if (user.suspended_at) return c.json({ error: "This account is suspended." }, 403);
+  touchActivity(user.id);
   return user;
 }
 

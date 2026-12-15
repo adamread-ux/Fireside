@@ -20,7 +20,7 @@ export function IdBadge({ compact = false }: { compact?: boolean }) {
   return (
     <span className={compact ? "badge id compact" : "badge id"}>
       <Tick />
-      {compact ? <span className="sr">ID verified</span> : "ID verified"}
+      {compact ? <span className="sr">ID preview, not a real check</span> : "ID preview"}
     </span>
   );
 }

@@ -40,7 +40,9 @@ npm start
 
 `npm start` sets `NODE_ENV=production`, listens on `0.0.0.0` and `PORT` (default 8787), and serves `dist/` plus the API.
 
-The first boot seeds fictional Kent members if the database is empty. Later boots keep the data.
+The first boot seeds fictional Kent members if the database is empty. Later boots keep the data. Sample profiles are marked and can be hidden with the `show_samples` setting. They do not automatically like real members back (`sample_auto_like` defaults off).
+
+Joining asks for a date of birth. The product is for ages 30 to 45, and under-18 dates are refused. That declaration is not a formal age check.
 
 ## Accounts
 
@@ -76,7 +78,9 @@ The free plan’s disk is ephemeral. A new deploy can wipe `DATA_DIR` unless you
 
 ## Where integrations plug in
 
-**Identity (Yoti or Onfido).** The ID step calls `POST /api/me/verification`, implemented in `server/verification.ts`. It does not collect or store a document or a selfie. Replace that stub so `id_verified` is set only from the provider’s signed webhook, after an age check of 30 to 45. Unverified members can browse. The API refuses their messages until `id_verified` is set.
+**Identity (Yoti or Onfido).** The ID step calls `POST /api/me/verification`, implemented in `server/verification.ts`. It does not collect or store a document or a selfie, and the screen says so. Replace that stub so `id_verified` is set only from the provider’s signed webhook, after an age check of 30 to 45. Messaging is allowed without it. Set `require_id_to_message` to `1` in admin settings only after a real provider is connected.
+
+Product notes for Adam are in `docs/`: audit, roadmap (linked to the competitor register), changelog, design system, migrations and compliance questions. The competitor register is `docs/research/competitor-register.md`.
 
 **Payments (Stripe).** `server/billing.ts` exports `billingStatus()` and `startCheckout()`. `startCheckout` always returns disabled. The membership screen records a placeholder flag and does not charge. To go live, create one Checkout Session for the £14.99 monthly price, handle the webhook, and set the member flag only from that webhook. There is one plan. Do not add tiers.
 

@@ -128,15 +128,19 @@ db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('video_auto_appr
 
 export type SqlRow = Record<string, unknown>;
 
+function bound(params: unknown[]) {
+  return params as (string | number | bigint | null | Uint8Array)[];
+}
+
 export function all<T extends SqlRow>(sql: string, ...params: unknown[]): T[] {
-  return db.prepare(sql).all(...params) as T[];
+  return db.prepare(sql).all(...bound(params)) as T[];
 }
 
 export function get<T extends SqlRow>(sql: string, ...params: unknown[]): T | undefined {
-  const row = db.prepare(sql).get(...params) as T | undefined;
+  const row = db.prepare(sql).get(...bound(params)) as T | undefined;
   return row && Object.keys(row).length ? row : undefined;
 }
 
 export function run(sql: string, ...params: unknown[]) {
-  return db.prepare(sql).run(...params);
+  return db.prepare(sql).run(...bound(params));
 }

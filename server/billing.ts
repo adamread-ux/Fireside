@@ -6,26 +6,36 @@
  * real Checkout Session here before turning it on. Do not send card numbers
  * to this server.
  */
+import { flag } from "./settings.ts";
+
 export type BillingStatus = {
   enabled: false;
   provider: "stripe";
   mode: "disabled";
+  live: false;
   priceLabel: "£14.99";
   interval: "month";
+  freeLaunch: boolean;
+  foundingOffer: boolean;
   note: string;
 };
 
 export function billingStatus(): BillingStatus {
   const configured = Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID);
+  const freeLaunch = flag("free_launch", true);
+  const foundingOffer = flag("founding_offer", true);
   return {
     enabled: false,
     provider: "stripe",
     mode: "disabled",
+    live: false,
     priceLabel: "£14.99",
     interval: "month",
+    freeLaunch,
+    foundingOffer,
     note: configured
-      ? "Stripe keys are present, but checkout stays off until STRIPE_ENABLED=true and the Checkout Session call in server/billing.ts is implemented."
-      : "Placeholder plan only. Add STRIPE_SECRET_KEY and STRIPE_PRICE_ID, then implement startCheckout() before a public launch. Nothing is charged.",
+      ? "Stripe keys are present, but checkout is not live. Nothing is charged."
+      : "Payments are not connected. The price is shown so the offer is clear. Nothing is charged.",
   };
 }
 

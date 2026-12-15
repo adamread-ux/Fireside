@@ -16,6 +16,6 @@ export function verificationInfo() {
   return {
     provider: verificationProvider.id,
     stub: true,
-    note: "No identity document is collected. This only marks the account so messaging can be tried. Swap server/verification.ts for Yoti or Onfido before launch.",
+    note: "This is not a real identity check. No document or selfie is collected or stored. A provider such as Yoti or Onfido has to be connected before this can verify anyone. It is optional.",
   };
 }
